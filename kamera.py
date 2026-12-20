@@ -1,6 +1,7 @@
 import os
-import time
 import threading
+import time
+
 import cv2
 
 from ayarlar import KAMERA_GENISLIK, KAMERA_INDEKS, KAMERA_YUKSEKLIK

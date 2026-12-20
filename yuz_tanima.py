@@ -1,6 +1,7 @@
 import os
 import queue
 import threading
+
 import cv2
 import numpy as np
 from deepface import DeepFace
@@ -74,10 +75,10 @@ class YuzDedektoru:
 
         if yuzler is not None:
             for y in yuzler:
-                x1 = max(0, int(round(y[0] / olcek)))
-                y1 = max(0, int(round(y[1] / olcek)))
-                x2 = min(w, int(round((y[0] + y[2]) / olcek)))
-                y2 = min(h, int(round((y[1] + y[3]) / olcek)))
+                x1 = max(0, round(y[0] / olcek))
+                y1 = max(0, round(y[1] / olcek))
+                x2 = min(w, round((y[0] + y[2]) / olcek))
+                y2 = min(h, round((y[1] + y[3]) / olcek))
                 nw, nh = x2 - x1, y2 - y1
 
                 if nw < 28 or nh < 28:
@@ -125,10 +126,10 @@ class YuzDedektoru:
             x, y, w, h = yuz_verisi["kutu"]
             cx, cy = x + w / 2.0, y + h / 2.0
             yari = max(w, h) / 2.0
-            x1 = max(0, int(round(cx - yari)))
-            y1 = max(0, int(round(cy - yari)))
-            x2 = min(w_img, int(round(cx + yari)))
-            y2 = min(h_img, int(round(cy + yari)))
+            x1 = max(0, round(cx - yari))
+            y1 = max(0, round(cy - yari))
+            x2 = min(w_img, round(cx + yari))
+            y2 = min(h_img, round(cy + yari))
             kirpim = kare[y1:y2, x1:x2]
             if kirpim.size == 0:
                 return None
@@ -136,9 +137,9 @@ class YuzDedektoru:
 
         # golge isik duzeltme clahe
         lab = cv2.cvtColor(hizali_yuz, cv2.COLOR_BGR2LAB)
-        l, a, b = cv2.split(lab)
-        l = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4)).apply(l)
-        return cv2.cvtColor(cv2.merge((l, a, b)), cv2.COLOR_LAB2BGR)
+        l_kanali, a, b = cv2.split(lab)
+        l_kanali = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4)).apply(l_kanali)
+        return cv2.cvtColor(cv2.merge((l_kanali, a, b)), cv2.COLOR_LAB2BGR)
 
 
 # yuz tanima modeli arcface
@@ -283,7 +284,7 @@ class KimlikMotoru:
                     try:
                         os.remove(os.path.join(VERITABANI_YOLU, dosya))
                         silinen_dosya += 1
-                    except Exception as e:
+                    except OSError as e:
                         print(f"[HATA] Dosya silinemedi ({dosya}): {e}")
                         return False, f"Dosya silinemedi: {dosya}"
 
@@ -320,7 +321,7 @@ class KimlikMotoru:
                         anahtar = k["isim"]
                         if anahtar not in kisi_mesafeleri or mesafe < kisi_mesafeleri[anahtar][0]:
                             kisi_mesafeleri[anahtar] = (mesafe, k["isim"], k["rol"])
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"[HATA] Yüz tanıma sırasında hata oluştu: {e}")
 
             sirali_adaylar = sorted(kisi_mesafeleri.values(), key=lambda t: t[0])

@@ -1,22 +1,26 @@
+from __future__ import annotations
+
 import os
+from typing import TYPE_CHECKING
+
 import cv2
 import numpy as np
-from ultralytics import YOLO
 
 from ayarlar import CIHAZ, UYGULAMA_DIZINI, YOLO_GENEL_ESIK, turkce_sadelestir
+
+if TYPE_CHECKING:
+    from ultralytics import YOLO
 
 
 # yolo modeli yukleme
 def modeli_bul_ve_yukle() -> YOLO:
-    adaylar = [
-        os.path.join(UYGULAMA_DIZINI, "best.pt"),
-        os.path.join(UYGULAMA_DIZINI, "runs", "detect", "train-2", "weights", "best.pt"),
-    ]
-    yol = next((y for y in adaylar if os.path.exists(y)), None)
-    if yol is None:
+    yol = os.path.join(UYGULAMA_DIZINI, "best.pt")
+    if not os.path.exists(yol):
         raise FileNotFoundError(
-            "YOLO modeli bulunamadı. 'best.pt' veya 'runs/detect/train-2/weights/best.pt' dosyasını kontrol edin."
+            "YOLO modeli bulunamadı. Proje kök dizinindeki 'best.pt' dosyasını kontrol edin."
         )
+    from ultralytics import YOLO
+
     return YOLO(yol)
 
 

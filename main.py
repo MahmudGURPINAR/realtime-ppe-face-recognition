@@ -9,13 +9,13 @@ os.environ["GLOG_minloglevel"] = "3"
 warnings.filterwarnings("ignore")
 logging.getLogger("tensorflow").setLevel(logging.ERROR)
 
-from arayuz import IsGuvenligiUygulamasi
-from nesne_tespit import modeli_bul_ve_yukle
-from yuz_tanima import KimlikMotoru, YuzDedektoru
-
 
 # uygulamayi baslatma
 def main():
+    from arayuz import IsGuvenligiUygulamasi
+    from nesne_tespit import modeli_bul_ve_yukle
+    from yuz_tanima import KimlikMotoru, YuzDedektoru
+
     yolo_model = modeli_bul_ve_yukle()
     yuz_dedektoru = YuzDedektoru()
     kimlik_motoru = KimlikMotoru(yuz_dedektoru)

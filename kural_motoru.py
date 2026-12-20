@@ -4,6 +4,7 @@ import threading
 import time
 from collections import Counter, deque
 from datetime import datetime
+
 from ultralytics import YOLO
 
 from ayarlar import (
@@ -164,7 +165,7 @@ class GuvenlikMotoru:
         try:
             with open(os.path.join(IHLAL_KLASORU, "ihlal_gecmisi.txt"), "a", encoding="utf-8") as f:
                 f.write(satir + "\n")
-        except Exception as e:
+        except OSError as e:
             print(f"[HATA] İhlal kaydı yazılamadı: {e}")
 
     def _eslestir_ve_guncelle(self, kare, yuzler, baretler, yelekler):
@@ -438,7 +439,7 @@ class GuvenlikMotoru:
                     self.son_kisiler = kisiler
                     self.son_baretler = temiz_baretler
                     self.son_yelekler = temiz_yelekler
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"[HATA] Analiz döngüsünde hata oluştu: {e}")
                 time.sleep(0.05)
 

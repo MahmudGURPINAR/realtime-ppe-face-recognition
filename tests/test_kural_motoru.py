@@ -233,7 +233,7 @@ def test_kimlik_kilidi_esikleri_ve_cakisma(monkeypatch, tmp_path):
 
     # orta mesafe (0.46 < d <= 0.62) iki oyla onaylanir
     motor._eslestir_ve_guncelle(kare, [_yuz_olustur(100, 200), _yuz_olustur(400, 200)], [], [])
-    kid2 = [k for k in motor.aktif_kisiler if k != kid1][0]
+    kid2 = next(k for k in motor.aktif_kisiler if k != kid1)
     motor._kimlik_guncelle(kid2, [(0.55, "Mehmet", "İşçi")])
     assert motor.aktif_kisiler[kid2]["kimlik_onayli"] is False
     motor._kimlik_guncelle(kid2, [(0.54, "Mehmet", "İşçi")])
@@ -244,7 +244,7 @@ def test_kimlik_kilidi_esikleri_ve_cakisma(monkeypatch, tmp_path):
     motor._eslestir_ve_guncelle(
         kare, [_yuz_olustur(100, 200), _yuz_olustur(400, 200), _yuz_olustur(700, 200)], [], []
     )
-    kid3 = [k for k in motor.aktif_kisiler if k not in (kid1, kid2)][0]
+    kid3 = next(k for k in motor.aktif_kisiler if k not in (kid1, kid2))
     for _ in range(4):
         motor._kimlik_guncelle(kid3, [(0.80, "Bilinmeyen", "İşçi")])
     assert motor.aktif_kisiler[kid3]["isim"] == "Yabancı"

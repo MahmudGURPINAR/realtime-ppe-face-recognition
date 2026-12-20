@@ -21,7 +21,7 @@ jobs:
         run: pip install pytest ruff numpy opencv-python-headless
 
       - name: Lint with ruff
-        run: ruff check . --select E,F --ignore E501,E402,E741
+        run: ruff check .
 
       - name: Run unit tests
         run: pytest -q

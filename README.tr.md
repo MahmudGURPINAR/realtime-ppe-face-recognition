@@ -1,5 +1,8 @@
 [English](README.md) | [Türkçe](README.tr.md)
 
+[![CI](https://github.com/MahmudGURPINAR/realtime-ppe-face-recognition/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmudGURPINAR/realtime-ppe-face-recognition/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 # Gerçek Zamanlı İSG Baret/Yelek ve Yüz Tanıma Sistemi
 
 Şantiye ve endüstriyel çalışma alanlarında kişisel koruyucu donanım (KKD) kullanımını ve göreve göre baret rengi kurallarını canlı kamera görüntüsü üzerinden denetleyen gerçek zamanlı görüntü işleme uygulamasıdır.
@@ -149,6 +152,17 @@ Eğitimi başlatmak için:
 
 ```bash
 python egitim.py
+```
+
+Eğitim tamamlandıktan sonra üretilen `runs/detect/.../weights/best.pt` dosyasını uygulamanın kullanması için proje kök dizinine `best.pt` olarak kopyalayın.
+
+## Test ve Kod Kalitesi
+
+Birim testlerini ve kod kalitesi kontrollerini yerelde çalıştırmak için:
+
+```bash
+pytest -q
+ruff check .
 ```
 
 ## Kapsam Dışı / Sınırlamalar

@@ -1,5 +1,8 @@
 [English](README.md) | [Türkçe](README.tr.md)
 
+[![CI](https://github.com/MahmudGURPINAR/realtime-ppe-face-recognition/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmudGURPINAR/realtime-ppe-face-recognition/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 # Real-Time PPE & Face Recognition System
 
 Real-time computer vision application for monitoring personal protective equipment (PPE) compliance and role-specific hard-hat color rules on construction and industrial sites using a live webcam feed.
@@ -149,6 +152,17 @@ Start training with:
 
 ```bash
 python egitim.py
+```
+
+After training completes, copy the generated `runs/detect/.../weights/best.pt` file to the project root as `best.pt` for the application to use it.
+
+## Testing & Linting
+
+Run the unit tests and linter locally:
+
+```bash
+pytest -q
+ruff check .
 ```
 
 ## Limitations

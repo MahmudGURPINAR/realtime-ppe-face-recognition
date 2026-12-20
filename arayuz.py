@@ -1,7 +1,8 @@
 import os
-import cv2
-import customtkinter as ctk
 from tkinter import PanedWindow, filedialog, messagebox
+
+import customtkinter as ctk
+import cv2
 from PIL import Image, ImageDraw, ImageFont
 from ultralytics import YOLO
 
@@ -20,7 +21,7 @@ def font_yukle(boyut: int = 16):
         if os.path.exists(yol):
             try:
                 return ImageFont.truetype(yol, boyut)
-            except Exception as e:
+            except OSError as e:
                 print(f"[HATA] Font yüklenemedi ({yol}): {e}")
     return ImageFont.load_default()
 
@@ -209,10 +210,10 @@ class IsGuvenligiUygulamasi(ctk.CTk):
     def _tam_ekran_yap(self):
         try:
             self.state("zoomed")
-        except Exception:
+        except Exception:  # noqa: BLE001
             try:
                 self.attributes("-zoomed", True)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"[HATA] Tam ekran açılamadı: {e}")
 
     def _arayuzu_kur(self):

@@ -1,4 +1,5 @@
 import os
+
 import cv2
 import numpy as np
 
@@ -45,7 +46,7 @@ def resim_oku(yol: str):
     try:
         veri = np.fromfile(yol, dtype=np.uint8)
         return cv2.imdecode(veri, cv2.IMREAD_COLOR) if veri.size > 0 else None
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"[HATA] Resim okunamadı ({yol}): {e}")
         return None
 
@@ -57,7 +58,7 @@ def resim_kaydet(yol: str, img) -> bool:
         if ok:
             tampon.tofile(yol)
             return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"[HATA] Resim kaydedilemedi ({yol}): {e}")
     return False
 
