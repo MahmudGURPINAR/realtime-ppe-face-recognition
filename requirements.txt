@@ -1,0 +1,8 @@
+opencv-python>=4.10.0
+customtkinter>=5.2.0
+pillow>=10.0.0
+ultralytics>=8.3.0
+deepface>=0.0.93
+tf-keras>=2.16.0
+numpy>=1.26.0
+torch>=2.0.0

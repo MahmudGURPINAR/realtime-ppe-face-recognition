@@ -1,0 +1,20 @@
+# Sanal ortam, test ve IDE
+.venv/
+.idea/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Veri seti ve egitim ciktilari
+dataset/
+runs/
+yolov8n.pt
+
+# Kisisel veriler ve calisma zamanı ihlal kayitlari
+ihlal_kayitlari/
+veritabani/*.jpg
+veritabani/*.jpeg
+veritabani/*.png
+veritabani/*.bmp
+veritabani/*.webp

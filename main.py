@@ -1,0 +1,28 @@
+# tensorflow uyarilarini gizleme
+import logging
+import os
+import warnings
+
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["GLOG_minloglevel"] = "3"
+warnings.filterwarnings("ignore")
+logging.getLogger("tensorflow").setLevel(logging.ERROR)
+
+from arayuz import IsGuvenligiUygulamasi
+from nesne_tespit import modeli_bul_ve_yukle
+from yuz_tanima import KimlikMotoru, YuzDedektoru
+
+
+# uygulamayi baslatma
+def main():
+    yolo_model = modeli_bul_ve_yukle()
+    yuz_dedektoru = YuzDedektoru()
+    kimlik_motoru = KimlikMotoru(yuz_dedektoru)
+
+    uygulama = IsGuvenligiUygulamasi(yolo_model, yuz_dedektoru, kimlik_motoru)
+    uygulama.mainloop()
+
+
+if __name__ == "__main__":
+    main()
