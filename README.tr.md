@@ -32,12 +32,11 @@ flowchart LR
 
 ## Demo
 
-<!-- docs/images/ altına anonim ekran görüntüleri ekledikten sonra yorum satırını kaldırın (bkz. docs/images/README.md)
-![Güvenli ve İhlal Arayüzü](docs/images/demo-ui.png)
-![Canlı Demo](docs/images/demo-preview.gif)
--->
-
-Anonim arayüz ekran görüntülerini veya kısa bir canlı kaydı `docs/images/` klasörüne ekleyip (bkz. [`docs/images/README.md`](docs/images/README.md)) yukarıdaki yorum satırını kaldırarak burada gösterebilirsiniz.
+| Güvenli Durum (Mühendis: Beyaz Baret + Yelek) | Rol-Renk İhlali (Sarı Baret + Yelek Yok) |
+| :---: | :---: |
+| ![Güvenli Durum (Mühendis: Beyaz Baret + Yelek)](docs/images/demo-safe.jpg) | ![Rol-Renk İhlali (Sarı Baret + Yelek Yok)](docs/images/demo-wrong-color.jpg) |
+| **Elde Baret Koruması (Geometrik Kesişim Kontrolü)** | **Kayıtsız Kişi (Yabancı Kontrolü)** |
+| ![Elde Baret Koruması (Geometrik Kesişim Kontrolü)](docs/images/demo-handheld-reject.jpg) | ![Kayıtsız Kişi (Yabancı Kontrolü)](docs/images/demo-unregistered.jpg) |
 
 ## Eğitim ve Değerlendirme Metrikleri
 

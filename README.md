@@ -32,12 +32,11 @@ flowchart LR
 
 ## Demo
 
-<!-- Uncomment after adding anonymized captures to docs/images/ (see docs/images/README.md)
-![Safe & Violation UI](docs/images/demo-ui.png)
-![Live Demo](docs/images/demo-preview.gif)
--->
-
-Add anonymized UI screenshots or a short capture under `docs/images/` (see [`docs/images/README.md`](docs/images/README.md)) and uncomment the lines above to display them here.
+| Compliant (Engineer: White Hard-Hat + Vest) | Role-Color Violation (Yellow Hard-Hat + Missing Vest) |
+| :---: | :---: |
+| ![Compliant (Engineer: White Hard-Hat + Vest)](docs/images/demo-safe.jpg) | ![Role-Color Violation (Yellow Hard-Hat + Missing Vest)](docs/images/demo-wrong-color.jpg) |
+| **Hand-Held Hard-Hat Rejection (Geometry Check)** | **Unregistered Person (Unknown Role Check)** |
+| ![Hand-Held Hard-Hat Rejection (Geometry Check)](docs/images/demo-handheld-reject.jpg) | ![Unregistered Person (Unknown Role Check)](docs/images/demo-unregistered.jpg) |
 
 ## Training & Evaluation Metrics
 
