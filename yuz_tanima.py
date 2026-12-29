@@ -156,12 +156,14 @@ class KimlikMotoru:
         self.model_lock = threading.Lock()
         self.kuyruk = queue.Queue(maxsize=10)
         self.sonuc_callback = None
-        self.calisiyor = True
+        # [IS-MANTIGI] arka plan kimlik is parcacigi
+        self._dur_event = threading.Event()
 
         os.makedirs(VERITABANI_YOLU, exist_ok=True)
         self._modeli_hazirla()
         self._veritabanini_yukle()
-        threading.Thread(target=self._isci_dongusu, daemon=True).start()
+        self.thread = threading.Thread(target=self._isci_dongusu, daemon=True)
+        self.thread.start()
 
     def _modeli_hazirla(self):
         bos = np.zeros((112, 112, 3), dtype=np.uint8)
@@ -341,11 +343,13 @@ class KimlikMotoru:
             return False
 
     def _isci_dongusu(self):
-        while self.calisiyor:
+        while not self._dur_event.is_set():
             try:
                 kid, yuz = self.kuyruk.get(timeout=0.1)
             except queue.Empty:
                 continue
+            if self._dur_event.is_set():
+                break
 
             kisi_mesafeleri = {}
             try:
@@ -367,8 +371,14 @@ class KimlikMotoru:
                     f"{isim}: {mesafe:.2f}" for mesafe, isim, _ in sirali_adaylar[:3]
                 )
                 print(f"[YÜZ] Kişi#{kid} -> {aday_ozet} (Eşik <= {self.esik:.2f})")
-            if self.sonuc_callback:
+            if not self._dur_event.is_set() and self.sonuc_callback:
                 self.sonuc_callback(kid, sirali_adaylar)
 
     def durdur(self):
-        self.calisiyor = False
+        self._dur_event.set()
+        if (
+            self.thread is not None
+            and self.thread is not threading.current_thread()
+            and self.thread.is_alive()
+        ):
+            self.thread.join(timeout=1.5)

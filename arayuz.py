@@ -1,5 +1,6 @@
 import os
-from tkinter import PanedWindow, filedialog, messagebox
+from contextlib import suppress
+from tkinter import PanedWindow, TclError, filedialog, messagebox
 
 import customtkinter as ctk
 import cv2
@@ -206,13 +207,19 @@ class IsGuvenligiUygulamasi(ctk.CTk):
         self.font_kucuk = font_yukle(13)
         self.son_tablo_imza = None
         self.son_log_metni = ""
+        self._kapaniyor = False
+        self._tam_ekran_after_id = None
+        self._guncelle_after_id = None
 
         self._arayuzu_kur()
-        self.after(0, self._tam_ekran_yap)
+        self._tam_ekran_after_id = self.after(0, self._tam_ekran_yap)
         self.protocol("WM_DELETE_WINDOW", self._kapat)
-        self.after(30, self._ekrani_guncelle)
+        self._guncelle_after_id = self.after(30, self._ekrani_guncelle)
 
     def _tam_ekran_yap(self):
+        self._tam_ekran_after_id = None
+        if self._kapaniyor:
+            return
         try:
             self.state("zoomed")
         except Exception:  # noqa: BLE001
@@ -457,8 +464,12 @@ class IsGuvenligiUygulamasi(ctk.CTk):
 
         return pil_img
 
-    # ekran yenileme dongusu
+    # [ARAYUZ] ekran yenileme dongusu
     def _ekrani_guncelle(self):
+        self._guncelle_after_id = None
+        if self._kapaniyor:
+            return
+
         kare, _ = self.kamera.kare_al()
         kisiler, baretler, yelekler, loglar = self.motor.sonuclari_al()
 
@@ -487,9 +498,18 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             self.log_kutusu.insert("0.0", yeni_log)
             self.log_kutusu.configure(state="disabled")
 
-        self.after(30, self._ekrani_guncelle)
+        if not self._kapaniyor:
+            self._guncelle_after_id = self.after(30, self._ekrani_guncelle)
 
+    # [ARAYUZ] zamanlayici iptali ve temiz kapanis
     def _kapat(self):
+        self._kapaniyor = True
+        for after_id in (self._tam_ekran_after_id, self._guncelle_after_id):
+            if after_id is not None:
+                with suppress(TclError, ValueError):
+                    self.after_cancel(after_id)
+        self._tam_ekran_after_id = None
+        self._guncelle_after_id = None
         self.motor.durdur()
         self.kimlik.durdur()
         self.kamera.durdur()

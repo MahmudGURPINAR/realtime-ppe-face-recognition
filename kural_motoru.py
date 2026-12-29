@@ -53,8 +53,10 @@ class GuvenlikMotoru:
         self.son_yelekler = []
 
         os.makedirs(IHLAL_KLASORU, exist_ok=True)
-        self.calisiyor = True
-        threading.Thread(target=self._dongu, daemon=True).start()
+        # [IS-MANTIGI] arka plan denetim is parcacigi
+        self._dur_event = threading.Event()
+        self.thread = threading.Thread(target=self._dongu, daemon=True)
+        self.thread.start()
 
     # kimlik onay ve kilitleme
     def _kimlik_guncelle(self, kid: int, adaylar):
@@ -422,10 +424,10 @@ class GuvenlikMotoru:
     # ana denetim dongusu
     def _dongu(self):
         son_kare_id = -1
-        while self.calisiyor:
+        while not self._dur_event.is_set():
             kare, kare_id = self.kamera.kare_al()
             if kare is None or kare_id == son_kare_id:
-                time.sleep(0.01)
+                self._dur_event.wait(0.01)
                 continue
             son_kare_id = kare_id
 
@@ -441,7 +443,7 @@ class GuvenlikMotoru:
                     self.son_yelekler = temiz_yelekler
             except Exception as e:  # noqa: BLE001
                 print(f"[HATA] Analiz döngüsünde hata oluştu: {e}")
-                time.sleep(0.05)
+                self._dur_event.wait(0.05)
 
     def sonuclari_al(self):
         with self.lock:
@@ -453,4 +455,10 @@ class GuvenlikMotoru:
             )
 
     def durdur(self):
-        self.calisiyor = False
+        self._dur_event.set()
+        if (
+            self.thread is not None
+            and self.thread is not threading.current_thread()
+            and self.thread.is_alive()
+        ):
+            self.thread.join(timeout=1.5)

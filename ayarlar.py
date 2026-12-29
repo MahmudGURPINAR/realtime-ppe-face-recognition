@@ -73,7 +73,7 @@ def rol_bilgisi(rol_metni: str):
     return "Bilinmiyor", None
 
 
-# dosya adindan isim rol cozme
+# [VERI] dosya adindan isim rol cozme
 def dosya_adindan_kisi_coz(dosya_adi: str):
     parcalar = [p for p in os.path.splitext(dosya_adi)[0].split("_") if p.strip()]
     if len(parcalar) < 2:
@@ -84,4 +84,4 @@ def dosya_adindan_kisi_coz(dosya_adi: str):
         if "muhendis" in s or "isci" in s:
             isim = " ".join(parcalar[:i]).strip()
             return isim, rol_bilgisi(parcalar[i])[0]
-    return parcalar[0], rol_bilgisi(parcalar[1])[0]
+    return " ".join(parcalar[:-1]), rol_bilgisi(parcalar[-1])[0]

@@ -1,4 +1,4 @@
-# tensorflow uyarilarini gizleme
+# [AYAR] tensorflow ve keras uyarilarini dar kapsamda filtrele
 import logging
 import os
 import warnings
@@ -6,8 +6,9 @@ import warnings
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 os.environ["GLOG_minloglevel"] = "3"
-warnings.filterwarnings("ignore")
+warnings.filterwarnings("ignore", module=r"^(tensorflow|tf_keras|keras)(\.|$)")
 logging.getLogger("tensorflow").setLevel(logging.ERROR)
+logging.getLogger("tf_keras").setLevel(logging.ERROR)
 
 
 # uygulamayi baslatma
