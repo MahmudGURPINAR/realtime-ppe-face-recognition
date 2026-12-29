@@ -77,7 +77,7 @@ class PersonelYonetimPenceresi(ctk.CTkToplevel):
             command=self._dosyadan_kaydet,
         ).pack(fill="x", padx=20, pady=5)
 
-        self.durum_lbl = ctk.CTkLabel(ust, text="", text_color="#ff6b6b")
+        self.durum_lbl = ctk.CTkLabel(ust, text="", text_color="#ff6b6b", wraplength=360)
         self.durum_lbl.pack(pady=6)
 
     def _sil_sekmesini_kur(self, ust):
@@ -149,29 +149,34 @@ class PersonelYonetimPenceresi(ctk.CTkToplevel):
         rol = "muhendis" if "Mühendis" in self.rol_secim.get() else "isci"
         return isim, rol
 
-    # kameradan fotograf cekme
+    # [ARAYUZ] kameradan fotograf cekme
     def _kameradan_kaydet(self):
+        self.durum_lbl.configure(text="")
         isim, rol = self._girdi_al()
         if not isim:
             return
         kare, _ = self.kamera.kare_al()
-        if kare is None or not self.kimlik.dedektor.tespit_et(kare):
-            self.durum_lbl.configure(text="Kamerada yüz bulunamadı, tekrar deneyin!")
+        if kare is None:
+            self.durum_lbl.configure(text="Kamera görüntüsü alınamadı, tekrar deneyin!")
             return
         self._kaydet(isim, rol, kare)
 
-    # dosyadan fotograf secme
+    # [ARAYUZ] dosyadan fotograf secme
     def _dosyadan_kaydet(self):
+        self.durum_lbl.configure(text="")
         isim, rol = self._girdi_al()
         if not isim:
             return
         yol = filedialog.askopenfilename(
             title="Fotoğraf Seç", filetypes=[("Resimler", "*.jpg *.jpeg *.png")], parent=self
         )
-        if yol:
-            resim = resim_oku(yol)
-            if resim is not None:
-                self._kaydet(isim, rol, resim)
+        if not yol:
+            return
+        resim = resim_oku(yol)
+        if resim is None:
+            self.durum_lbl.configure(text="Seçilen fotoğraf okunamadı.")
+            return
+        self._kaydet(isim, rol, resim)
 
     def _kaydet(self, isim: str, rol: str, resim):
         ok, mesaj = self.kimlik.yeni_kisi_ekle(isim, rol, resim)

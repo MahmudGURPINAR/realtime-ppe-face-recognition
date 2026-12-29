@@ -1,6 +1,8 @@
 import os
 import queue
+import re
 import threading
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -228,32 +230,67 @@ class KimlikMotoru:
         with self.kayit_lock:
             self.kayitlar = yeni
 
-    # yeni personel ekleme
+    # [VERI] guvenli personel kaydi
     def yeni_kisi_ekle(self, isim: str, rol_kod: str, bgr_resim):
-        temiz_isim = isim.strip().replace(" ", "_")
-        dosya_adi = f"{temiz_isim}_{rol_kod}.jpg"
+        yasakli_parcalar = ("..", "/", "\\", ":", "\x00")
+        if not isinstance(isim, str) or any(p in isim for p in yasakli_parcalar):
+            return False, "Geçersiz isim: dosya yolu karakterleri kullanılamaz."
+        if not isinstance(rol_kod, str) or any(p in rol_kod for p in yasakli_parcalar):
+            return False, "Geçersiz görev kodu."
+
+        temiz_isim = re.sub(r"\s+", "_", isim.strip())
+        temiz_isim = re.sub(r"[^A-Za-z0-9çğıöşüÇĞİÖŞÜ_-]", "", temiz_isim)
+        temiz_isim = re.sub(r"_+", "_", temiz_isim).strip("_-")
+        if not temiz_isim:
+            return False, "Lütfen geçerli bir isim girin."
+
+        temiz_rol = re.sub(r"[^A-Za-z0-9çğıöşüÇĞİÖŞÜ_-]", "", rol_kod.strip())
+        if not temiz_rol:
+            return False, "Geçersiz görev kodu."
+
+        if bgr_resim is None or getattr(bgr_resim, "size", 0) == 0:
+            return False, "Geçerli bir fotoğraf bulunamadı."
+
+        veritabani_kok = Path(VERITABANI_YOLU).resolve()
+        dosya_adi = f"{temiz_isim}_{temiz_rol}.jpg"
+        hedef_yol = (veritabani_kok / dosya_adi).resolve()
+        if not hedef_yol.is_relative_to(veritabani_kok) or hedef_yol.parent != veritabani_kok:
+            return False, "Geçersiz dosya yolu."
+
         sayac = 2
-        while os.path.exists(os.path.join(VERITABANI_YOLU, dosya_adi)):
-            dosya_adi = f"{temiz_isim}_{rol_kod}_{sayac}.jpg"
+        while hedef_yol.exists():
+            dosya_adi = f"{temiz_isim}_{temiz_rol}_{sayac}.jpg"
+            hedef_yol = (veritabani_kok / dosya_adi).resolve()
+            if not hedef_yol.is_relative_to(veritabani_kok) or hedef_yol.parent != veritabani_kok:
+                return False, "Geçersiz dosya yolu."
             sayac += 1
 
-        if not resim_kaydet(os.path.join(VERITABANI_YOLU, dosya_adi), bgr_resim):
-            return False, "Fotoğraf kaydedilemedi."
-
         yuzler = self.dedektor.tespit_et(bgr_resim)
-        kirpim = (
-            self.dedektor.yuz_kirp(bgr_resim, max(yuzler, key=lambda i: i["kutu"][2] * i["kutu"][3]))
-            if yuzler
-            else bgr_resim
-        )
-        vektor = self._vektor_cikar(kirpim)
+        if not yuzler:
+            return False, "Fotoğrafta geçerli bir yüz tespit edilemedi."
+
+        en_buyuk_yuz = max(yuzler, key=lambda i: i["kutu"][2] * i["kutu"][3])
+        kirpim = self.dedektor.yuz_kirp(bgr_resim, en_buyuk_yuz)
+        if kirpim is None:
+            return False, "Yüz hizalanamadı."
+
+        try:
+            vektor = self._vektor_cikar(kirpim)
+        except Exception as e:  # noqa: BLE001
+            print(f"[HATA] Yüz vektörü çıkarılamadı: {e}")
+            return False, "Yüz özellikleri çıkarılamadı."
         if vektor is None:
             return False, "Yüz özellikleri çıkarılamadı."
 
-        rol_ad, _ = rol_bilgisi(rol_kod)
+        veritabani_kok.mkdir(parents=True, exist_ok=True)
+        if not resim_kaydet(str(hedef_yol), bgr_resim):
+            return False, "Fotoğraf kaydedilemedi."
+
+        rol_ad, _ = rol_bilgisi(temiz_rol)
+        gorunen_isim = temiz_isim.replace("_", " ")
         with self.kayit_lock:
-            self.kayitlar.append({"isim": isim.strip(), "rol": rol_ad, "vektor": vektor})
-        return True, f"{isim.strip()} ({rol_ad}) başarıyla eklendi."
+            self.kayitlar.append({"isim": gorunen_isim, "rol": rol_ad, "vektor": vektor})
+        return True, f"{gorunen_isim} ({rol_ad}) başarıyla eklendi."
 
     # personel listeleme
     def kayitli_personelleri_listele(self):
