@@ -57,6 +57,8 @@ def test_rol_bilgisi(rol_metni, beklenen):
         ("Mehmet_isci_3.jpeg", ("Mehmet", "İşçi")),
         ("TekIsim.jpg", ("TekIsim", "Bilinmiyor")),
         ("Can_ziyaretci.jpg", ("Can", "Bilinmiyor")),
+        ("Ali_Veli_ziyaretci.jpg", ("Ali Veli", "Bilinmiyor")),
+        ("Mehmet_Ali_Can_misafir.png", ("Mehmet Ali Can", "Bilinmiyor")),
     ],
 )
 def test_dosya_adindan_kisi_coz(dosya_adi, beklenen):
