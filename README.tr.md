@@ -158,11 +158,12 @@ Eğitim tamamlandıktan sonra üretilen `runs/detect/.../weights/best.pt` dosyas
 
 ## Test ve Kod Kalitesi
 
-Birim testlerini ve kod kalitesi kontrollerini yerelde çalıştırmak için:
+Birim testlerini, kod kalitesi ve güvenlik taramasını yerelde çalıştırmak için:
 
 ```bash
 pytest -q
 ruff check .
+bandit -r . -x ./tests,./.venv
 ```
 
 ## Kapsam Dışı / Sınırlamalar

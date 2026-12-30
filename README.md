@@ -158,11 +158,12 @@ After training completes, copy the generated `runs/detect/.../weights/best.pt` f
 
 ## Testing & Linting
 
-Run the unit tests and linter locally:
+Run the unit tests, linter, and security scan locally:
 
 ```bash
 pytest -q
 ruff check .
+bandit -r . -x ./tests,./.venv
 ```
 
 ## Limitations

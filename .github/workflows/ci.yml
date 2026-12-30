@@ -18,10 +18,13 @@ jobs:
           python-version: "3.11"
 
       - name: Install lightweight test and lint dependencies
-        run: pip install pytest ruff numpy opencv-python-headless
+        run: pip install pytest ruff bandit numpy opencv-python-headless
 
       - name: Lint with ruff
         run: ruff check .
+
+      - name: Security scan with bandit
+        run: bandit -r . -x ./tests,./.venv
 
       - name: Run unit tests
         run: pytest -q
