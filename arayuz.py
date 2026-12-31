@@ -1,10 +1,11 @@
 import os
 from contextlib import suppress
+from pathlib import Path
 from tkinter import PanedWindow, TclError, filedialog, messagebox
 
 import customtkinter as ctk
 import cv2
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageTk
 from ultralytics import YOLO
 
 from ayarlar import resim_oku
@@ -12,19 +13,47 @@ from kamera import KameraOkuyucu
 from kural_motoru import GuvenlikMotoru
 from yuz_tanima import KimlikMotoru, YuzDedektoru
 
+# [ARAYUZ] gomulu varlik yollari
+VARLIK_DIZINI = Path(__file__).resolve().parent / "assets"
+FONT_DIZINI = VARLIK_DIZINI / "fonts"
+IKON_YOLU = VARLIK_DIZINI / "app_icon.ico"
 
-def font_yukle(boyut: int = 16):
-    for yol in (
-        r"C:\Windows\Fonts\segoeuib.ttf",
-        r"C:\Windows\Fonts\arialbd.ttf",
-        r"C:\Windows\Fonts\arial.ttf",
-    ):
-        if os.path.exists(yol):
+
+# [ARAYUZ] capraz platform font yukleme
+def font_yukle(boyut: int = 16, kalin: bool = True):
+    gomulu_adaylar = (
+        ("DMSans-Bold.ttf", "DMSans-Regular.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf")
+        if kalin
+        else ("DMSans-Regular.ttf", "DMSans-Bold.ttf", "DejaVuSans.ttf")
+    )
+    for dosya in gomulu_adaylar:
+        yol = FONT_DIZINI / dosya
+        if yol.is_file():
             try:
-                return ImageFont.truetype(yol, boyut)
+                return ImageFont.truetype(str(yol), boyut)
             except OSError as e:
-                print(f"[HATA] Font yüklenemedi ({yol}): {e}")
+                print(f"[HATA] Gömülü font yüklenemedi ({yol.name}): {e}")
+
+    for sistem_fontu in ("DejaVuSans-Bold.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf", "arial.ttf"):
+        with suppress(OSError):
+            return ImageFont.truetype(sistem_fontu, boyut)
     return ImageFont.load_default()
+
+
+# [ARAYUZ] capraz platform pencere ikonu
+def pencere_ikonu_uygula(pencere):
+    if not IKON_YOLU.is_file():
+        return
+    try:
+        if os.name == "nt":
+            pencere.iconbitmap(str(IKON_YOLU))
+        else:
+            with Image.open(IKON_YOLU) as ikon_img:
+                ikon_foto = ImageTk.PhotoImage(ikon_img.convert("RGBA"))
+            pencere.wm_iconphoto(True, ikon_foto)
+            pencere._ikon_foto = ikon_foto
+    except Exception as e:  # noqa: BLE001
+        print(f"[HATA] Pencere ikonu ayarlanamadı: {e}")
 
 
 # personel ekleme silme penceresi
@@ -34,6 +63,8 @@ class PersonelYonetimPenceresi(ctk.CTkToplevel):
         self.title("Personel Yönetimi")
         self.geometry("430x400")
         self.resizable(False, False)
+        pencere_ikonu_uygula(self)
+        self.after(250, lambda: self.winfo_exists() and pencere_ikonu_uygula(self))
         self.grab_set()
 
         self.kamera = kamera
@@ -198,6 +229,7 @@ class IsGuvenligiUygulamasi(ctk.CTk):
         self.geometry("1320x720")
         self.minsize(1120, 640)
         ctk.set_appearance_mode("dark")
+        pencere_ikonu_uygula(self)
 
         self.kimlik = kimlik
         self.kamera = KameraOkuyucu()
