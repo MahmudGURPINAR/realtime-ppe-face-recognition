@@ -499,7 +499,7 @@ class IsGuvenligiUygulamasi(ctk.CTk):
 
         # ust baslik ve tek tikla tema gecis dugmesi
         ust_bar = ctk.CTkFrame(self.sag_panel, fg_color="transparent")
-        ust_bar.pack(fill="x", padx=16, pady=(16, 12))
+        ust_bar.pack(fill="x", padx=16, pady=(14, 10))
 
         baslik_sol = ctk.CTkFrame(ust_bar, fg_color="transparent")
         baslik_sol.pack(side="left", fill="x", expand=True)
@@ -508,6 +508,7 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             baslik_sol,
             text="Canlı Denetim Paneli",
             font=(self.sans_aile, 19, "bold"),
+            height=24,
             anchor="w",
         )
         self.panel_baslik.pack(anchor="w")
@@ -516,6 +517,7 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             baslik_sol,
             text="KKD & Kimlik İzleme",
             font=(self.mono_aile, 11),
+            height=16,
             anchor="w",
         )
         self.panel_alt_baslik.pack(anchor="w", pady=(1, 0))
@@ -532,84 +534,89 @@ class IsGuvenligiUygulamasi(ctk.CTk):
         )
         self.tema_btn.pack(side="right", anchor="n", pady=2)
 
-        # 3px sol durum seritli ozet KPI kartlari
-        ozet = ctk.CTkFrame(self.sag_panel, fg_color="transparent")
-        ozet.pack(fill="x", padx=12, pady=(0, 12))
+        # 3px sol durum seritli kompakt ozet KPI kartlari
+        ozet = ctk.CTkFrame(self.sag_panel, fg_color="transparent", height=68)
+        ozet.pack(fill="x", padx=12, pady=(0, 10))
+        ozet.grid_propagate(False)
+        ozet.grid_rowconfigure(0, weight=1)
+        for sutun in range(3):
+            ozet.grid_columnconfigure(sutun, weight=1, uniform="kpi")
         self.kpi_kartlar = []
-        self.kart_kisi = self._kart(ozet, "KİŞİ", "neutral")
-        self.kart_guvenli = self._kart(ozet, "GÜVENLİ", "safe")
-        self.kart_ihlal = self._kart(ozet, "İHLAL", "danger")
+        self.kart_kisi = self._kart(ozet, 0, "KİŞİ", "neutral")
+        self.kart_guvenli = self._kart(ozet, 1, "GÜVENLİ", "safe")
+        self.kart_ihlal = self._kart(ozet, 2, "İHLAL", "danger")
 
-        # tablo sutun basligi
-        self.tablo_baslik = ctk.CTkFrame(self.sag_panel, height=34, corner_radius=6, border_width=1)
-        self.tablo_baslik.pack(fill="x", padx=16, pady=(2, 6))
+        # tablo sutun basligi (kaydirma cubugu ve kart ic boslugu ile hizali)
+        self.tablo_baslik = ctk.CTkFrame(self.sag_panel, height=32, corner_radius=6, border_width=1)
+        self.tablo_baslik.pack(fill="x", padx=16, pady=(0, 6))
+        self.tablo_baslik.grid_propagate(False)
+        self.tablo_baslik.grid_rowconfigure(0, weight=1)
         self.tablo_baslik.grid_columnconfigure(0, weight=1)
-        self.tablo_baslik.grid_columnconfigure(1, minsize=102)
-        self.tablo_baslik.grid_columnconfigure(2, minsize=86)
 
         self.sutun_etiketleri = []
         lbl_personel = ctk.CTkLabel(
-            self.tablo_baslik, text="PERSONEL", font=(self.mono_aile, 11, "bold"), anchor="w"
+            self.tablo_baslik, text="PERSONEL", font=(self.mono_aile, 11, "bold"), height=20, anchor="w"
         )
-        lbl_personel.grid(row=0, column=0, sticky="w", padx=14, pady=6)
+        lbl_personel.grid(row=0, column=0, sticky="w", padx=(14, 8))
         lbl_baret = ctk.CTkLabel(
-            self.tablo_baslik, text="BARET", font=(self.mono_aile, 11, "bold")
+            self.tablo_baslik, text="BARET", font=(self.mono_aile, 11, "bold"), width=74, height=20
         )
-        lbl_baret.grid(row=0, column=1, pady=6)
+        lbl_baret.grid(row=0, column=1, padx=4)
         lbl_yelek = ctk.CTkLabel(
-            self.tablo_baslik, text="YELEK", font=(self.mono_aile, 11, "bold")
+            self.tablo_baslik, text="YELEK", font=(self.mono_aile, 11, "bold"), width=74, height=20
         )
-        lbl_yelek.grid(row=0, column=2, pady=6)
+        lbl_yelek.grid(row=0, column=2, padx=(4, 32))
         self.sutun_etiketleri.extend((lbl_personel, lbl_baret, lbl_yelek))
 
         # canli personel tablosu
         self.tablo_alani = ctk.CTkScrollableFrame(self.sag_panel, corner_radius=8, border_width=1)
-        self.tablo_alani.pack(fill="both", expand=True, padx=16, pady=(0, 12))
+        self.tablo_alani.pack(fill="both", expand=True, padx=16, pady=(0, 10))
 
         # ihlal kayit kutusu
         self.log_baslik = ctk.CTkLabel(
-            self.sag_panel, text="İhlal Kayıtları", font=(self.sans_aile, 13, "bold"), anchor="w"
+            self.sag_panel, text="İhlal Kayıtları", font=(self.sans_aile, 13, "bold"), height=20, anchor="w"
         )
         self.log_baslik.pack(fill="x", padx=18, pady=(0, 4))
 
         self.log_kutusu = ctk.CTkTextbox(
             self.sag_panel,
-            height=118,
+            height=104,
             corner_radius=8,
             border_width=1,
             font=(self.mono_aile, 12),
         )
-        self.log_kutusu.pack(fill="x", padx=16, pady=(0, 12))
+        self.log_kutusu.pack(fill="x", padx=16, pady=(0, 10))
         self.log_kutusu.configure(state="disabled")
 
         # birincil safety amber eylem dugmesi
         self.personel_btn = ctk.CTkButton(
             self.sag_panel,
             text="Personel Yönetimi",
-            height=42,
+            height=40,
             corner_radius=8,
             font=(self.sans_aile, 14, "bold"),
             command=self._personel_penceresi_ac,
         )
-        self.personel_btn.pack(fill="x", padx=16, pady=(0, 16))
+        self.personel_btn.pack(fill="x", padx=16, pady=(0, 14))
 
-    def _kart(self, ust, baslik: str, serit_anahtar: str):
-        kart = ctk.CTkFrame(ust, corner_radius=8, border_width=1)
-        kart.pack(side="left", fill="x", expand=True, padx=4)
+    def _kart(self, ust, sutun: int, baslik: str, serit_anahtar: str):
+        kart = ctk.CTkFrame(ust, height=68, corner_radius=8, border_width=1)
+        kart.grid(row=0, column=sutun, sticky="nsew", padx=4)
+        kart.pack_propagate(False)
 
-        serit = ctk.CTkFrame(kart, width=3, corner_radius=2)
-        serit.pack(side="left", fill="y", padx=(8, 0), pady=8)
+        serit = ctk.CTkFrame(kart, width=3, height=44, corner_radius=0)
+        serit.pack(side="left", fill="y", padx=(10, 0), pady=12)
 
-        icerik = ctk.CTkFrame(kart, fg_color="transparent")
-        icerik.pack(side="left", fill="both", expand=True, padx=(10, 10), pady=8)
+        icerik = ctk.CTkFrame(kart, fg_color="transparent", height=48)
+        icerik.pack(side="left", fill="both", expand=True, padx=(10, 10), pady=10)
 
         baslik_lbl = ctk.CTkLabel(
-            icerik, text=baslik, font=(self.mono_aile, 10, "bold"), anchor="w"
+            icerik, text=baslik, font=(self.mono_aile, 10, "bold"), height=14, anchor="w"
         )
         baslik_lbl.pack(anchor="w")
 
         deger_lbl = ctk.CTkLabel(
-            icerik, text="0", font=(self.mono_aile, 24, "bold"), anchor="w"
+            icerik, text="0", font=(self.mono_aile, 24, "bold"), height=30, anchor="w"
         )
         deger_lbl.pack(anchor="w", pady=(2, 0))
 
@@ -663,6 +670,8 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             fg_color=t["surface"],
             border_color=t["border"],
             text_color=t["log_text"] if self.son_log_var else t["log_empty"],
+            scrollbar_button_color=t["border"],
+            scrollbar_button_hover_color=t["neutral"],
         )
 
         self.personel_btn.configure(
@@ -695,7 +704,7 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             return tema["danger"]
         return tema["neutral"]
 
-    def _rozet_olustur(self, ust, sutun: int, sembol: str, alt: str, ton: str, pad_x, genislik: int):
+    def _rozet_olustur(self, ust, sutun: int, sembol: str, alt: str, ton: str, pad_x, genislik: int = 74):
         t = TEMALAR[self.tema_modu]
         bg = t[f"{ton}_bg"]
         fg = t[f"{ton}_text"]
@@ -707,22 +716,22 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             border_color=cerceve,
             border_width=1,
             width=genislik,
-            height=48,
+            height=42,
             corner_radius=6,
         )
-        rozet.grid(row=0, column=sutun, padx=pad_x, pady=8)
+        rozet.grid(row=0, column=sutun, padx=pad_x)
         rozet.pack_propagate(False)
 
         if alt:
             ctk.CTkLabel(
-                rozet, text=sembol, font=(self.sans_aile, 16, "bold"), text_color=fg, height=22
-            ).pack(pady=(4, 0))
+                rozet, text=sembol, font=(self.sans_aile, 14, "bold"), text_color=fg, height=18
+            ).pack(pady=(3, 0))
             ctk.CTkLabel(
-                rozet, text=alt, font=(self.mono_aile, 10, "bold"), text_color=fg, height=16
-            ).pack(pady=(0, 4))
+                rozet, text=alt, font=(self.mono_aile, 10, "bold"), text_color=fg, height=14
+            ).pack(pady=(0, 3))
         else:
             ctk.CTkLabel(
-                rozet, text=sembol, font=(self.sans_aile, 17, "bold"), text_color=fg
+                rozet, text=sembol, font=(self.sans_aile, 15, "bold"), text_color=fg, height=20
             ).pack(expand=True)
 
     def _tabloyu_guncelle(self, kisiler):
@@ -755,27 +764,28 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             serit_renk = self._kisi_durum_serit_rengi(k, t)
             satir = ctk.CTkFrame(
                 self.tablo_alani,
+                height=62,
                 fg_color=t["surface"],
                 border_color=t["border"],
                 border_width=1,
                 corner_radius=8,
             )
-            satir.pack(fill="x", padx=4, pady=4)
-            satir.grid_columnconfigure(0, minsize=10)
+            satir.pack(fill="x", padx=4, pady=3)
+            satir.grid_propagate(False)
+            satir.grid_rowconfigure(0, weight=1)
             satir.grid_columnconfigure(1, weight=1)
-            satir.grid_columnconfigure(2, minsize=94)
-            satir.grid_columnconfigure(3, minsize=80)
 
-            serit = ctk.CTkFrame(satir, fg_color=serit_renk, width=3, corner_radius=2)
-            serit.grid(row=0, column=0, sticky="ns", padx=(7, 0), pady=8)
+            serit = ctk.CTkFrame(satir, fg_color=serit_renk, width=3, height=40, corner_radius=0)
+            serit.grid(row=0, column=0, sticky="ns", padx=(8, 0), pady=11)
 
-            sol_kutu = ctk.CTkFrame(satir, fg_color="transparent")
-            sol_kutu.grid(row=0, column=1, sticky="w", padx=(10, 8), pady=8)
+            sol_kutu = ctk.CTkFrame(satir, fg_color="transparent", height=40)
+            sol_kutu.grid(row=0, column=1, sticky="w", padx=(10, 8))
             ctk.CTkLabel(
                 sol_kutu,
                 text=k["isim"],
-                font=(self.sans_aile, 15, "bold"),
+                font=(self.sans_aile, 14, "bold"),
                 text_color=t["text"],
+                height=20,
                 anchor="w",
             ).pack(anchor="w")
             rol_yazi = (
@@ -786,10 +796,11 @@ class IsGuvenligiUygulamasi(ctk.CTk):
             ctk.CTkLabel(
                 sol_kutu,
                 text=rol_yazi,
-                font=(self.sans_aile, 12),
+                font=(self.sans_aile, 11),
                 text_color=t["text_muted"],
+                height=16,
                 anchor="w",
-            ).pack(anchor="w")
+            ).pack(anchor="w", pady=(1, 0))
 
             bd = k["baret_durum"]
             if bd == "DOĞRU":
@@ -802,7 +813,7 @@ class IsGuvenligiUygulamasi(ctk.CTk):
                 b_sembol, b_alt, b_ton = "?", k["baret_renk"], "neutral"
             else:
                 b_sembol, b_alt, b_ton = "...", "", "neutral"
-            self._rozet_olustur(satir, 2, b_sembol, b_alt, b_ton, 4, 86)
+            self._rozet_olustur(satir, 2, b_sembol, b_alt, b_ton, 4, 74)
 
             yd = k["yelek_durum"]
             if yd == "VAR":
@@ -811,7 +822,7 @@ class IsGuvenligiUygulamasi(ctk.CTk):
                 y_sembol, y_alt, y_ton = "✗", "Yok", "danger"
             else:
                 y_sembol, y_alt, y_ton = "...", "", "neutral"
-            self._rozet_olustur(satir, 3, y_sembol, y_alt, y_ton, (4, 10), 70)
+            self._rozet_olustur(satir, 3, y_sembol, y_alt, y_ton, (4, 10), 74)
 
     # video uzerine kutu cizimi
     def _kare_ciz(self, bgr_kare, kisiler, baretler, yelekler, hedef_w: int, hedef_h: int):
